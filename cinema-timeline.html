@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Història del Cinema</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0804;
+    --surface: #12100c;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --silver: #a8a8a0;
+    --cream: #f5ead8;
+    --red: #8b1a1a;
+    --red-bright: #c0392b;
+    --text: #d4c9b8;
+    --muted: #6b6358;
+    --border: #2a2520;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 80px 20px 60px;
+    position: relative;
+  }
+
+  header::after {
+    content: '';
+    display: block;
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 40px auto 0;
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0.8;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(52px, 8vw, 96px);
+    font-weight: 900;
+    line-height: 0.9;
+    color: var(--cream);
+    letter-spacing: -0.02em;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--gold);
+    display: block;
+  }
+
+  .header-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 24px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Film strip decoration */
+  .filmstrip {
+    width: 100%;
+    height: 40px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--border) 0px,
+      var(--border) 8px,
+      transparent 8px,
+      transparent 14px
+    );
+    border-top: 3px solid var(--border);
+    border-bottom: 3px solid var(--border);
+    margin: 20px 0;
+    opacity: 0.4;
+    position: relative;
+  }
+
+  /* Main Timeline */
+  .timeline-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 20px 100px;
+    position: relative;
+  }
+
+  /* Center spine */
+  .spine {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--gold) 5%, var(--gold) 95%, transparent);
+    transform: translateX(-50%);
+    opacity: 0.25;
+  }
+
+  /* Era labels */
+  .era {
+    text-align: center;
+    position: relative;
+    margin: 60px 0 20px;
+    z-index: 2;
+  }
+
+  .era-label {
+    display: inline-block;
+    background: var(--bg);
+    border: 1px solid var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    padding: 8px 20px;
+  }
+
+  /* Entry cards */
+  .entry {
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr;
+    gap: 0 20px;
+    margin-bottom: 48px;
+    align-items: start;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.6s forwards;
+  }
+
+  .entry:nth-child(odd) { animation-delay: 0.1s; }
+  .entry:nth-child(even) { animation-delay: 0.2s; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .entry-left { text-align: right; }
+  .entry-right { text-align: left; }
+
+  /* Node */
+  .node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 18px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .node-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    margin-bottom: 6px;
+    white-space: nowrap;
+  }
+
+  .node-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    background: var(--bg);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+
+  .node-dot.major {
+    width: 18px;
+    height: 18px;
+    background: var(--gold);
+    box-shadow: 0 0 20px rgba(201,168,76,0.4);
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    position: relative;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: default;
+  }
+
+  .card:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  /* Category color tag */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+  }
+
+  .card.invention::before { background: var(--gold); }
+  .card.film::before { background: #c0392b; }
+  .card.movement::before { background: #2980b9; }
+  .card.technology::before { background: #27ae60; }
+  .card.person::before { background: #8e44ad; }
+
+  .card-category {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.6;
+  }
+
+  .card.invention .card-category { color: var(--gold); }
+  .card.film .card-category { color: #e74c3c; }
+  .card.movement .card-category { color: #3498db; }
+  .card.technology .card-category { color: #2ecc71; }
+  .card.person .card-category { color: #9b59b6; }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+
+  .card-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .card-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--silver);
+  }
+
+  .card-films {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-films-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .film-pill {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--gold-light);
+    font-style: italic;
+    margin-right: 8px;
+    opacity: 0.85;
+  }
+
+  /* Empty side */
+  .entry-left:empty, .entry-right:empty { opacity: 0; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding: 40px 20px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .timeline-container { padding: 0 12px 60px; }
+    .spine { left: 28px; }
+    .entry { grid-template-columns: 56px 1fr; grid-template-rows: auto; gap: 0 12px; }
+    .entry-left { display: none; }
+    .entry-right { grid-column: 2; text-align: left; }
+    .node { grid-column: 1; grid-row: 1; }
+    .card { padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">1888 — present</div>
+  <h1>Història<em>del Cinema</em></h1>
+  <p class="header-sub">Dels orígens fins a l'era digital · Invencions · Moviments · Obres mestres</p>
+</header>
+
+<div class="filmstrip"></div>
+
+<div class="timeline-container">
+  <div class="spine"></div>
+
+  <!-- ERA 1 -->
+  <div class="era"><span class="era-label">I · Els Orígens (1888–1914)</span></div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">1888</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card invention">
+        <div class="card-category">Invenció</div>
+        <div class="card-title">Roundhay Garden Scene</div>
+        <div class="card-text">Louis Le Prince filma a Leeds el que es considera la primera pel·lícula de la història: 2 segons de persones caminant al jardí. Rodada amb la seva càmera de rodets de paper, demostra per primer cop la possibilitat de capturar moviment.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card invention">
+        <div class="card-category">Invenció</div>
+        <div class="card-title">El Kinetoscopi d'Edison</div>
+        <div class="card-text">Thomas Edison i William Dickson desenvolupen el Kinetoscopi, un aparell de visualització individual. El 1893, construeixen el primer estudi de cinema (la "Black Maria") a Nova Jersey. Edison patent·larà el procés i dominarà la indústria durant anys.</div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">1891</span><div class="node-dot major"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">1895</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card invention">
+        <div class="card-category">Fita Històrica</div>
+        <div class="card-title">Primera Projecció Pública — Germans Lumière</div>
+        <div class="card-text">El 28 de desembre, Auguste i Louis Lumière projecten deu curtmetratges al Gran Café de París davant 33 espectadors de pagament. <em>L'Arrivée d'un train en gare de La Ciotat</em> aterreix el públic. Neix el cinema com a espectacle col·lectiu.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">La Sortie des usines Lumière</span>
+          <span class="film-pill">L'Arroseur arrosé</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card person">
+        <div class="card-category">Innovador</div>
+        <div class="card-title">Georges Méliès & el Cinema Fantàstic</div>
+        <div class="card-text">Méliès descobreix per accident el truc de la substitució i inaugura el cinema d'efectes especials. Crea més de 500 pel·lícules plenes de magia, trucatges de càmera i narrativa fantàstica. El seu estudi de Montreuil és el primer de la història construït expressament per a filmar.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Le Voyage dans la Lune (1902)</span>
+        </div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">1896</span><div class="node-dot"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">1903</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card film">
+        <div class="card-category">Obra Mestra</div>
+        <div class="card-title"><em>The Great Train Robbery</em> — Edwin S. Porter</div>
+        <div class="card-text">Primera pel·lícula de narrativa lineal complexa amb múltiples ubicacions, muntatge paral·lel i continuïtat. Els seus 12 minuts estableixen el llenguatge cinematogràfic modern: plans de situació, primers plans, tall en l'acció. Defineix el gènere del Western.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card invention">
+        <div class="card-category">Indústria</div>
+        <div class="card-title">Hollywood i el Sistema d'Estudi</div>
+        <div class="card-text">Productors independents fugen dels patents d'Edison i s'instal·len a Califòrnia pel clima i la llum. Neix Hollywood. El 1915, D.W. Griffith filma <em>The Birth of a Nation</em>, una obra tècnicament revolucionària però profundament racista, que desencadena debats sobre el poder ideològic del cinema.</div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">1910</span><div class="node-dot"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <!-- ERA 2 -->
+  <div class="era"><span class="era-label">II · L'Era Muda i l'Avantguarda (1915–1929)</span></div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">1920</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card movement">
+        <div class="card-category">Moviment</div>
+        <div class="card-title">Expressionisme Alemany</div>
+        <div class="card-text">Sorgit del trauma de la Primera Guerra Mundial, l'expressionisme alemany usa ombres extremes, arquitectures distorsionades i temàtiques de bogeria i tirania. Influirà decisivament en el cinema negre americà i el terror. Principals directors: Robert Wiene, F.W. Murnau, Fritz Lang.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Das Cabinet des Dr. Caligari (1920)</span>
+          <span class="film-pill">Nosferatu (1922)</span>
+          <span class="film-pill">Metropolis (1927)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card person">
+        <div class="card-category">Geni del Silen</div>
+        <div class="card-title">Charles Chaplin — <em>Charlot</em></div>
+        <div class="card-text">Chaplin crea un dels personatges més universals de la cultura popular: el Vagabund. Amb una combinació única de patetisme i comèdia física, cronica la pobresa i la marginació social. Funda la United Artists el 1919 amb Pickford, Fairbanks i Griffith per controlar la seva obra.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">The Kid (1921)</span>
+          <span class="film-pill">The Gold Rush (1925)</span>
+          <span class="film-pill">City Lights (1931)</span>
+        </div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">1921</span><div class="node-dot major"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">1925</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card movement">
+        <div class="card-category">Cinema Soviètic</div>
+        <div class="card-title">El Muntatge Soviètic — Eisenstein</div>
+        <div class="card-text">Sergei Eisenstein teoritza i practica el "muntatge de col·lisió": la juxtaposició de plans contraris genera una idea nova (efecte Kuleshov). Revoluciona la narrativa cinematogràfica i influirà en tota la teoria del cinema posterior. El cinema es converteix en arma política i artística.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">El cuirassat Potemkin (1925)</span>
+          <span class="film-pill">Octubre (1928)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card invention">
+        <div class="card-category">Revolució Tècnica</div>
+        <div class="card-title">L'Arribada del So — <em>El Cantant de Jazz</em></div>
+        <div class="card-text">El 6 d'octubre de 1927, <em>The Jazz Singer</em> amb Al Jolson es converteix en el primer llargmetratge comercial amb seqüències de diàleg sincronitzat. En dos anys, el cinema mut pràcticament desapareix. Moltes estrelles del silenci no sobrevisqueren la transició al sonor.</div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">1927</span><div class="node-dot major"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <!-- ERA 3 -->
+  <div class="era"><span class="era-label">III · L'Edat d'Or de Hollywood (1930–1959)</span></div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">1939</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card film">
+        <div class="card-category">Any Llegendari</div>
+        <div class="card-title">1939 — L'Any Més Gran de Hollywood</div>
+        <div class="card-text">En un sol any s'estrenen obres que resten intocables: <em>Gone with the Wind</em>, <em>The Wizard of Oz</em>, <em>Stagecoach</em>, <em>Mr. Smith Goes to Washington</em>, <em>Ninotchka</em> i <em>Wuthering Heights</em>. El sistema d'estudi funciona a la perfecció, els gèneres estan codificats i les estrelles brillen al zenit.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Gone with the Wind</span>
+          <span class="film-pill">The Wizard of Oz</span>
+          <span class="film-pill">Stagecoach</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card film">
+        <div class="card-category">Obra Mestra Absoluta</div>
+        <div class="card-title"><em>Citizen Kane</em> — Orson Welles</div>
+        <div class="card-text">Welles arriba a Hollywood als 25 anys i fa explotar les convencions narratives i visuals. Profunditat de camp radical, angles de càmera atrevits, estructura no lineal, narrador poc fiable. Considerada la pel·lícula més influent de la història. El seu fracàs comercial inicial condemna Welles a lluitar tota la vida per finançament.</div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">1941</span><div class="node-dot major"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">1945</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card movement">
+        <div class="card-category">Moviment</div>
+        <div class="card-title">Neorealisme Italià</div>
+        <div class="card-text">Sorgit a les runes de la Itàlia d'après-guerra, el neorealisme filma als carrers, amb actors no professionals, en temps real. Busca la veritat social i emocional per sobre de l'espectacle. Influirà profundament en el cinema d'autor de les dècades posteriors i en el dogma 95.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Roma città aperta — Rossellini (1945)</span>
+          <span class="film-pill">Ladri di biciclette — De Sica (1948)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card person">
+        <div class="card-category">Mestre Japonès</div>
+        <div class="card-title">Akira Kurosawa irromp al món</div>
+        <div class="card-text">Kurosawa porta el cinema japonès a l'escena internacional. La seva síntesi del jidaigeki (drama de samurais) amb la narrativa occidental i la seva maestria tècnica revolucionen el cinema d'acció, el thriller i el drama. Inspirarà Western Spaghetti, Star Wars i innombrables remakes.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Rashomon (1950)</span>
+          <span class="film-pill">Ikiru (1952)</span>
+          <span class="film-pill">Shichinin no samurai (1954)</span>
+        </div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">1950</span><div class="node-dot major"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <!-- ERA 4 -->
+  <div class="era"><span class="era-label">IV · Nouvelles Vagues i Cinema d'Autor (1960–1979)</span></div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">1959</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card movement">
+        <div class="card-category">Moviment</div>
+        <div class="card-title">La Nouvelle Vague Francesa</div>
+        <div class="card-text">Un grup de crítics dels Cahiers du Cinéma agafen una càmera i surten al carrer. Cinema lleuger, improvitzat, personal, cinèfil. Inventen el jump cut, el diàleg adlibbed, el cinema com assaig. La teoria de l'auteur —el director com a creador únic— transforma la manera d'entendre el cinema arreu del món.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">À bout de souffle — Godard (1960)</span>
+          <span class="film-pill">Les 400 coups — Truffaut (1959)</span>
+          <span class="film-pill">Hiroshima mon amour — Resnais (1959)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card person">
+        <div class="card-category">Mestre Europeu</div>
+        <div class="card-title">Ingmar Bergman & Fellini — El Cinema Íntim</div>
+        <div class="card-text">Bergman explora la mort, Déu i el silenci a Suècia. Fellini, la memòria, el desig i el circ de la vida a Itàlia. Tots dos defineixen el que el cinema pot ser quan s'allunya de l'entreteniment i es converteix en art pur. Junts inauguren el festival de cinema europeu d'autor.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Det sjunde inseglet (1957)</span>
+          <span class="film-pill">8½ — Fellini (1963)</span>
+          <span class="film-pill">Persona — Bergman (1966)</span>
+        </div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">1963</span><div class="node-dot"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">1972</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card film">
+        <div class="card-category">Fenomen Cultural</div>
+        <div class="card-title"><em>The Godfather</em> — Francis Ford Coppola</div>
+        <div class="card-text">Coppola eleva el cinema de gànsters a tragèdia shakespeariana. Fotografiada per Gordon Willis amb una palette de clarobscurs que evoca la pintura flamenca, la trilogia du Padrino defineix la narrativa americana moderna. La seva producció accidentada —Paramount volia actrors més famosos— es converteix en llegenda de Hollywood.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">The Godfather (1972)</span>
+          <span class="film-pill">Apocalypse Now (1979)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card movement">
+        <div class="card-category">Revolució</div>
+        <div class="card-title">El Nou Hollywood</div>
+        <div class="card-text">Després de la crisi dels gran estudis, una generació de directors formats en cinema europeu i escoles de cinema agafen el control creatiu. Coppola, Scorsese, Spielberg, De Palma, Friedkin i Altman fan films personals amb pressupostos de Hollywood. És la dècada més rica i ambiciosa de la història del cinema americà.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Chinatown (1974)</span>
+          <span class="film-pill">Taxi Driver (1976)</span>
+          <span class="film-pill">Annie Hall (1977)</span>
+        </div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">1970s</span><div class="node-dot major"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">1977</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card film">
+        <div class="card-category">Blockbuster</div>
+        <div class="card-title"><em>Star Wars</em> & el Blockbuster Modern</div>
+        <div class="card-text">George Lucas i Steven Spielberg (amb <em>Jaws</em> el 1975) inauguren l'era del blockbuster d'estiu. La indústria canvia radicalment: ara s'apostarà per estrenes massives en lloc de films d'autor de distribució limitada. El merchandising, les franquícies i les seqüeles passen a dominar la lògica comercial del cinema.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ERA 5 -->
+  <div class="era"><span class="era-label">V · Cinema Global i Revolució Digital (1980–2010)</span></div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card movement">
+        <div class="card-category">Moviment Global</div>
+        <div class="card-title">Cinemes del Món: Hong Kong, Iran, Taiwan</div>
+        <div class="card-text">Els 80 i 90 veuen l'emergència de veus cinematogràfiques globals. John Woo i Wong Kar-wai des de Hong Kong. Abbas Kiarostami i la poètica del road movie irani. Hou Hsiao-hsien i Edward Yang des de Taiwan. El cinema deixa de ser exclusivament occidental i el festival de Cannes es converteix en plataforma de diversitat cultural.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Chungking Express (1994)</span>
+          <span class="film-pill">Close-Up — Kiarostami (1990)</span>
+          <span class="film-pill">A City of Sadness — Hou (1989)</span>
+        </div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">1980s</span><div class="node-dot"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">1993</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card technology">
+        <div class="card-category">Revolució CGI</div>
+        <div class="card-title">Jurassic Park & els Efectes Digitals</div>
+        <div class="card-text">Spielberg combina animatronics i CGI per crear dinosaures creïbles. ILM desenvolupa tècniques que canviaran la producció cinematogràfica per sempre. El 1994, <em>Forrest Gump</em> interactua digitalment amb presidents reals. El 1997, el Titànic digital de Cameron costa 200 milions però recapta 2.000 milions.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Jurassic Park (1993)</span>
+          <span class="film-pill">Titanic (1997)</span>
+          <span class="film-pill">The Matrix (1999)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card film">
+        <div class="card-category">Independents</div>
+        <div class="card-title">El Renaixement Independent Americà</div>
+        <div class="card-text">Sundance es converteix en plataforma per a una generació de directors que fan cinema personal fora del sistema: Tarantino, Linklater, the Coen Brothers, Jarmusch. Amb baix pressupost i alta ambició artística, reinventen el gènere i la narrativa. <em>Pulp Fiction</em> (1994) és el catalitzador que legitima el cinema independent comercialment.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Reservoir Dogs (1992)</span>
+          <span class="film-pill">Pulp Fiction (1994)</span>
+          <span class="film-pill">Fargo (1996)</span>
+        </div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">1994</span><div class="node-dot major"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">1995</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card technology">
+        <div class="card-category">Animació Digital</div>
+        <div class="card-title">Pixar & el Cinema d'Animació CGI</div>
+        <div class="card-text"><em>Toy Story</em> és el primer llargmetratge d'animació completament generat per ordinador. Pixar, fundada per Steve Jobs i John Lasseter, fusiona tecnologia punta amb narrativa emocional profunda. En 15 anys dominarà l'animació mundial i es vendrà a Disney per 7.400 milions de dòlars el 2006.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Toy Story (1995)</span>
+          <span class="film-pill">WALL·E (2008)</span>
+          <span class="film-pill">Up (2009)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card movement">
+        <div class="card-category">Moviment</div>
+        <div class="card-title">Dogme 95 — Lars von Trier & Vinterberg</div>
+        <div class="card-text">Un manifest reaccionari contra la sofisticació tècnica: cap música extradiegètica, llum natural, càmera en mà, sense filtres ni efectes. Von Trier i Vinterberg signen el "Vow of Chastity" i reinventen el realisme cinematogràfic. Un moviment efímer però enormement influent en l'estètica indie global.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Festen — Vinterberg (1998)</span>
+          <span class="film-pill">Idioterne — von Trier (1998)</span>
+        </div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">1995</span><div class="node-dot"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">2000</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card movement">
+        <div class="card-category">Cinema Asiàtic</div>
+        <div class="card-title">L'Onada Coreana — Park Chan-wook & Bong Joon-ho</div>
+        <div class="card-text">Corea del Sud emergeix com la potència cinematogràfica més emocionant del nou mil·lenni. Amb una combinació de thriller brutalista, comèdia negra i crítica social, films coreans guanyen premis a Cannes i fan taquilla internacional. El 2020, <em>Parasite</em> de Bong Joon-ho guanya 4 Oscars incloent el de millor pel·lícula.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Oldboy (2003)</span>
+          <span class="film-pill">The Host (2006)</span>
+          <span class="film-pill">Parasite (2019)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ERA 6 -->
+  <div class="era"><span class="era-label">VI · Streaming, Franquícies i el Futur (2010–Avui)</span></div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card technology">
+        <div class="card-category">Marvel & DC</div>
+        <div class="card-title">El Cinema de Superherois Domina la Taquilla</div>
+        <div class="card-text">L'MCU de Kevin Feige construeix el primer univers cinematogràfic interconnectat de la història, amb 30+ films i una estratègia narrativa a llarg termini sense precedents. <em>Avengers: Endgame</em> (2019) recapta 2.798 milions de dòlars. Martin Scorsese genera controvèrsia definint el cinema de superherois com a "parc temàtic, no cinema".</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Iron Man (2008)</span>
+          <span class="film-pill">The Avengers (2012)</span>
+          <span class="film-pill">Avengers: Endgame (2019)</span>
+        </div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">2008</span><div class="node-dot major"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">2013</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card technology">
+        <div class="card-category">Revolució Streaming</div>
+        <div class="card-title">Netflix & la Fi del Monopoli de les Sales</div>
+        <div class="card-text">Netflix passa de distribuïdor a productor amb <em>House of Cards</em> i <em>Orange is the New Black</em>. L'any 2022, per primer cop les sales de cinema no són el principal format de consum cinematogràfic global. Alfonso Cuarón (<em>Roma</em>), Martin Scorsese (<em>The Irishman</em>) i David Fincher fan pels seves obres als streamers, desafiant les normes d'exhibició dels Oscars.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left">
+      <div class="card movement">
+        <div class="card-category">Diversitat</div>
+        <div class="card-title">#OscarsSoWhite & el Canvi Demogràfic</div>
+        <div class="card-text">El moviment #OscarsSoWhite (2015-2016) exposa la manca de diversitat de la indústria. En cinc anys, l'Academy duplica els membres de minories. <em>Moonlight</em> (2016) és la primera pel·lícula de tema LGBTQ+ guanyadora del millor film. <em>Black Panther</em> (2018) demostra el potencial comercial del cinema afroamericà mainstream.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Moonlight (2016)</span>
+          <span class="film-pill">Get Out (2017)</span>
+          <span class="film-pill">Black Panther (2018)</span>
+        </div>
+      </div>
+    </div>
+    <div class="node"><span class="node-year">2016</span><div class="node-dot"></div></div>
+    <div class="entry-right"></div>
+  </div>
+
+  <div class="entry">
+    <div class="entry-left"></div>
+    <div class="node"><span class="node-year">2020s</span><div class="node-dot major"></div></div>
+    <div class="entry-right">
+      <div class="card technology">
+        <div class="card-category">Present & Futur</div>
+        <div class="card-title">La IA, la Pandèmia i el Cinema del Futur</div>
+        <div class="card-text">La COVID-19 accelera el pas al streaming i tanca sales durant mesos. <em>Barbenheimer</em> (2023) demostra que el cinema de sala té futur si l'event és prou gran. La intel·ligència artificial comença a generar imatges cinematogràfiques creïbles, desafiant el treball d'actors, directors d'art i guionistes. Els grans debats del sector: drets d'autor, vagues del WGA i SAG-AFTRA, i la preservació del cinema d'autor.</div>
+        <div class="card-films">
+          <div class="card-films-label">Obres clau</div>
+          <span class="film-pill">Everything Everywhere (2022)</span>
+          <span class="film-pill">Oppenheimer (2023)</span>
+          <span class="film-pill">Past Lives (2023)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#c9a84c"></div>Invenció / Fita</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#c0392b"></div>Obra Mestra</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#2980b9"></div>Moviment</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#27ae60"></div>Tecnologia</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8e44ad"></div>Persona / Autor</div>
+</div>
+
+</body>
+</html>
